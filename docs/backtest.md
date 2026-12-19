@@ -27,3 +27,7 @@ Run `python3 scripts/backtest/visibility.py` to fetch the inputs and produce the
 ## Limitations
 
 The stitched archive does not establish a fixed lead time or an issue timestamp for each forecast. The comparison measures retrospective agreement on one fixed sample. Airport readings are a point measurement and may differ from conditions where someone walks. Reported visibility is rounded, observations between hours can capture low visibility missed by this join, and consecutive hours within a run are correlated. AQI, daylight, comfort preferences, and the two-hour walking-window rule are outside this comparison. The results do not validate a combined Sahaara advisory or a safe walking recommendation.
+
+## Release wording
+
+The dashboard and spoken advisory describe what the forecast estimates instead of telling someone to walk. A favourable visibility estimate can miss local fog, as the comparison above demonstrates. The app asks users to check current conditions around them and replaces expired favourable guidance with a refreshed forecast prompt. Rule v1 cutoffs are unchanged.

@@ -173,25 +173,25 @@ const hi: Translations = {
   advisories: {
     favourable: {
       badge: 'अनुकूल अनुमान',
-      headline: 'अभी सैर पर जाएं',
+      headline: 'अनुमान में स्थिति बेहतर है',
       summary:
-        'ताज़ा अनुमान के अनुसार दृश्यता साफ़ और क्षेत्रीय हवा बेहतर है। बाहर निकलने से पहले अपने आसपास की स्थिति ज़रूर देखें।',
+        'दृश्यता और क्षेत्रीय हवा के अनुमान ऐप की सीमाओं के भीतर हैं। स्थानीय कोहरा अनुमान में छूट सकता है। बाहर निकलने से पहले आसपास की स्थिति देखें।',
     },
     caution: {
       badge: 'सावधानी बरतें',
-      headline: 'सावधानी से जाएं',
+      headline: 'अनुमान में सावधानी की ज़रूरत है',
       summary:
         'दृश्यता, हवा की गुणवत्ता या तापमान सबसे आरामदायक सीमा से बाहर है। बाहर जाने से पहले नीचे मुख्य कारण पढ़ें।',
     },
     consider_later: {
       badge: 'इंतज़ार बेहतर',
-      headline: 'अभी रुकें, बाद में जाएं',
+      headline: 'बाद के समय पर विचार करें',
       summary:
-        'इस समय कोहरे/कम दृश्यता या उच्च क्षेत्रीय वायु प्रदूषण का अनुमान है। बाद के साफ़ समय में सैर करना बेहतर हो सकता है।',
+        'इस समय कम दृश्यता या अधिक क्षेत्रीय वायु प्रदूषण का अनुमान है। बाद के अनुमान की समीक्षा करें।',
     },
     uncertain: {
       badge: 'जानकारी अधूरी',
-      headline: 'अभी रुकें — जानकारी अधूरी है',
+      headline: 'अनुमान की जानकारी अधूरी है',
       summary:
         'मौसम या हवा की पूरी या ताज़ा जानकारी उपलब्ध नहीं है, इसलिए अभी अनुकूल स्थिति का सुझाव नहीं दिया जा सकता।',
     },
@@ -211,7 +211,7 @@ const hi: Translations = {
   retryAudioButton: 'ऑडियो फिर से चलाएं',
   windowSectionTitle: 'सैर के लिए बेहतर समय',
   windowFoundHeadline: 'सुझाया गया समय',
-  windowAfterPrefix: timeText => `${timeText} के बाद सैर करें`,
+  windowAfterPrefix: timeText => `${timeText} से अनुकूल अनुमान`,
   windowDurationLabel: 'चली जाने वाली अवधि',
   windowFullStretchLabel: 'पूरा अनुकूल दिन का समय',
   windowHourlyCaution:
@@ -355,25 +355,25 @@ const en: Translations = {
   advisories: {
     favourable: {
       badge: 'Favourable forecast',
-      headline: 'Walk now',
+      headline: 'Forecast looks more favourable',
       summary:
-        'Forecast visibility is clear and regional air quality is lower right now. Still check the streets and sky around you before stepping out.',
+        'Estimated visibility and regional air quality meet the app’s criteria. Local fog can be missed by the model. Check conditions around you before heading out.',
     },
     caution: {
       badge: 'Use caution',
-      headline: 'Be careful',
+      headline: 'Forecast calls for caution',
       summary:
         'Visibility, regional air quality, or temperature falls outside the most comfortable range. Check the details below before deciding when to walk.',
     },
     consider_later: {
       badge: 'Less favourable',
-      headline: 'Wait for later',
+      headline: 'Consider a later time',
       summary:
-        'Forecast visibility is low or regional air pollution is high right now. Waiting for a clearer period later may be more comfortable.',
+        'The forecast indicates low visibility or high regional air pollution. Consider reviewing a later forecast before deciding.',
     },
     uncertain: {
       badge: 'Uncertain data',
-      headline: 'Wait — data incomplete',
+      headline: 'Forecast data incomplete',
       summary:
         'Required weather or air-quality data is missing or outdated, so we cannot suggest that conditions are favourable.',
     },
@@ -393,7 +393,7 @@ const en: Translations = {
   retryAudioButton: 'Retry audio',
   windowSectionTitle: 'Best time to walk',
   windowFoundHeadline: 'Suggested window',
-  windowAfterPrefix: timeText => `Walk after ${timeText}`,
+  windowAfterPrefix: timeText => `Favourable forecast from ${timeText}`,
   windowDurationLabel: 'Walk duration',
   windowFullStretchLabel: 'Full favourable daylight stretch',
   windowHourlyCaution:
@@ -420,11 +420,11 @@ const en: Translations = {
   baselineIndiaNote:
     'In many Indian winter cities, 120–150+ US AQI is common. Prototype rule v1 uses strict ≤ 50 / > 100 cutoffs; comparing with the 14-day local average shows whether today is cleaner or worse than usual.',
   outlookTitle: 'Next hours outlook',
-  outlookSubtitle: 'Upcoming fog visibility, air quality, and temperature',
+  outlookSubtitle: 'Upcoming visibility, regional air quality, and temperature',
   outlookSuggestedTag: 'Suggested',
   outlookDaylightOff: 'Dark hours',
   outlookStatusLabels: {
-    favourable: 'Walk now',
+    favourable: 'Favourable estimate',
     caution: 'Be careful',
     consider_later: 'Wait',
     uncertain: 'Uncertain',

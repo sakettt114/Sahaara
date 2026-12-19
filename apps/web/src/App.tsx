@@ -1,4 +1,4 @@
-import { compareUpcomingHour } from '../../../packages/core/src/index';
+import { assess, compareUpcomingHour } from '../../../packages/core/src/index';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchAirQualityBaseline, type AirBaseline } from './api/baseline';
 import {
@@ -121,7 +121,7 @@ export function App({ apiClient: injectedClient, fetchBaseline }: AppProps = {})
   const [envError, setEnvError] = useState<string | null>(null);
   const [bootstrapping, setBootstrapping] = useState(true);
 
-  const [voice, setVoice] = useState<VoiceResponse | null>(null);
+  const [voice, setVoice] = useState<{ response: VoiceResponse; template: VoiceTemplateId; language: Language } | null>(null);
   const [voiceLoading, setVoiceLoading] = useState(false);
   const [voiceFetchError, setVoiceFetchError] = useState<string | null>(null);
   const [baseline, setBaseline] = useState<AirBaseline | null>(null);
@@ -162,7 +162,7 @@ export function App({ apiClient: injectedClient, fetchBaseline }: AppProps = {})
       try {
         const result = await client.getVoice(templateId, targetLanguage);
         if (seq !== voiceSeqRef.current) return null;
-        setVoice(result);
+        setVoice({ response: result, template: templateId, language: targetLanguage });
         return result;
       } catch (error) {
         if (seq !== voiceSeqRef.current) return null;
@@ -199,7 +199,6 @@ export function App({ apiClient: injectedClient, fetchBaseline }: AppProps = {})
         if (seq !== envSeqRef.current) return;
         setEnvironment(result);
         setNowMs(Date.now());
-        void fetchVoice(result.voiceTemplateId, languageRef.current);
         const baselineCoords = coords ?? prefsRef.current.location;
         if (baselineCoords) {
           void refreshBaseline(baselineCoords, prefsRef.current.timeZone);
@@ -213,7 +212,7 @@ export function App({ apiClient: injectedClient, fetchBaseline }: AppProps = {})
         }
       }
     },
-    [client, fetchVoice, refreshBaseline],
+    [client, refreshBaseline],
   );
 
   // Initial bootstrap: read server preferences and restore previous location if present
@@ -338,10 +337,6 @@ export function App({ apiClient: injectedClient, fetchBaseline }: AppProps = {})
     saveStoredLanguage(nextLanguage);
     setPrefsSavedMessage(null);
 
-    if (environment?.voiceTemplateId) {
-      void fetchVoice(environment.voiceTemplateId, nextLanguage);
-    }
-
     try {
       const updated = await client.updatePreferences(
         { language: nextLanguage },
@@ -392,6 +387,18 @@ export function App({ apiClient: injectedClient, fetchBaseline }: AppProps = {})
     ? isSourceFresh(environment.snapshot.airFetchedAt, nowMs, environment.snapshot.mode)
     : false;
 
+  const shownAdvisory = environment && (!weatherFresh || !airFresh)
+    ? assess(environment.snapshot, environment.current, nowMs, preferences.comfort)
+    : environment?.advisory;
+  const voiceTemplate = shownAdvisory?.status;
+  useEffect(() => {
+    if (environment && voiceTemplate) void fetchVoice(voiceTemplate, language);
+  }, [environment, voiceTemplate, language, fetchVoice]);
+  const shownVoice = voice?.template === voiceTemplate && voice?.language === language ? voice.response : null;
+  const expiredWindow = environment?.window.status === 'FOUND' &&
+    (!weatherFresh || !airFresh || Date.parse(environment.window.end) <= nowMs);
+
+
   return (
     <div className="min-h-dvh bg-canvas text-ink">
       <a
@@ -403,7 +410,7 @@ export function App({ apiClient: injectedClient, fetchBaseline }: AppProps = {})
 
       <HeaderBar language={language} t={t} onLanguageChange={handleLanguageChange} />
 
-      <main id="main-content" className="mx-auto max-w-[540px] space-y-4 px-4 py-4">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[540px] space-y-4 px-4 py-4">
         <LocationPanel
           language={language}
           t={t}
@@ -425,21 +432,23 @@ export function App({ apiClient: injectedClient, fetchBaseline }: AppProps = {})
           <DashboardSkeleton message={t.loadingEnvironment} />
         ) : null}
 
-        {environment ? (
+        {environment && shownAdvisory && voiceTemplate ? (
           <>
             <AdvisoryCard
-              advisory={environment.advisory}
+              advisory={shownAdvisory}
               language={language}
               t={t}
-              voice={voice}
+              voice={shownVoice}
               voiceLoading={voiceLoading}
               voiceFetchError={voiceFetchError}
-              onRefreshVoice={() => fetchVoice(environment.voiceTemplateId, language)}
+              onRefreshVoice={() => fetchVoice(voiceTemplate, language)}
             />
 
-            <WalkingWindowCard
+            {expiredWindow ? <p role="status" className="rounded-2xl border border-border bg-surface p-5">
+              {language === 'hi' ? 'सैर का नया समय देखने के लिए अनुमान ताज़ा करें।' : 'Refresh the forecast to check for a new walking window.'}
+            </p> : <WalkingWindowCard
               windowResult={environment.window}
-              advisoryStatus={environment.advisory.status}
+              advisoryStatus={shownAdvisory.status}
               comparison={environment.relativeForecast === undefined
                 ? compareUpcomingHour(environment.snapshot, environment.current, nowMs, preferences.comfort)
                 : environment.relativeForecast}
@@ -451,12 +460,12 @@ export function App({ apiClient: injectedClient, fetchBaseline }: AppProps = {})
               language={language}
               t={t}
               onOpenPreferences={handleOpenPreferencesFromWindow}
-            />
+            />}
 
             <HourlyOutlook
               hours={environment.snapshot.hours}
               validAt={environment.advisory.validAt}
-              windowResult={environment.window}
+              windowResult={expiredWindow ? { ...environment.window, status: 'NO_FAVOURABLE_WINDOW' } : environment.window}
               comfort={preferences.comfort}
               weatherFresh={weatherFresh}
               airFresh={airFresh}
@@ -467,7 +476,7 @@ export function App({ apiClient: injectedClient, fetchBaseline }: AppProps = {})
 
             <EnvironmentMetrics
               current={environment.current}
-              advisory={environment.advisory}
+              advisory={shownAdvisory}
               baseline={baseline}
               comfort={preferences.comfort}
               weatherFresh={weatherFresh}
@@ -478,7 +487,7 @@ export function App({ apiClient: injectedClient, fetchBaseline }: AppProps = {})
 
             <FreshnessAndSources
               snapshot={environment.snapshot}
-              advisory={environment.advisory}
+              advisory={shownAdvisory}
               timeZone={preferences.timeZone}
               language={language}
               t={t}

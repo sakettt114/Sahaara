@@ -91,6 +91,15 @@ Backend and AWS infrastructure.
 - Added the [Telegram setup and delivery test](docs/telegram.md). Webhook authorization and replay handling passed automated tests. Live Telegram delivery remains unverified pending a consenting recipient and configured test bot.
 - Sydney project verification and AWS deployment remain pending. The USD 100 ceiling holds. Physical-phone GPS, audible Hindi playback, and a hosted smoke test remain open.
 
+### Final local release preparation
+
+- Reworded the Hindi and English dashboard, outlook, and favourable voice template as forecast estimates. The copy warns that the model can miss local fog. The release preserves rule v1 and the backtest denominators. Stale favourable windows are withheld, and earlier favourable speech is replaced by the applicable advisory.
+- Added [local phone HTTPS](docs/phone-test.md) with an IP-bound temporary certificate and same-origin API proxy. Verified from the computer that the test CA validates TLS, default trust rejects the CA, HTTPS onboarding succeeds, and Vite returns HTTP 403 for the private key path. Physical-phone GPS and audible Hindi output still require a phone.
+- Firefox verified keyboard skip navigation, narrow layout, reduced-motion mode, and one simulated departure reminder. Axe reported zero WCAG 2/2.1 A/AA violations on the tested dashboard and expanded family/replay screens. This is an automated scan, with manual screen-reader and phone checks still pending.
+- Added the [architecture](docs/architecture.md), [reproducible demo](docs/demo.md), and [Sydney deployment runbook](docs/deploy.md). The runbook keeps credentials out of shell arguments, requires change-set review, and retains the USD 100 ceiling. No AWS calls, deployment, or resource changes were made.
+- Telegram setup and actual receipt are pending a dedicated test bot and consenting private chat. Webhook checks, linked-chat authorization, delivery failure handling, and deduplication remain covered locally.
+- Final verification passed lint, types, 27 web tests, both production builds, and 22 backend/core tests including the separate DynamoDB Local run. Sydney SAM lint passed offline.
+
 ## Ved
 
 Frontend and integration.

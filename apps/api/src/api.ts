@@ -10,8 +10,8 @@ import type { environmentService, Store } from './environment.js';
 
 const advisoryText = {
   favourable: {
-    hi: 'सैर के लिए मौसम और हवा का अनुमान अनुकूल है। बाहर जाने से पहले आसपास की स्थिति देखें।',
-    en: 'The forecast looks more favourable for walking. Check conditions around you before heading out.',
+    hi: 'दृश्यता और क्षेत्रीय हवा का अनुमान ऐप की सीमाओं के भीतर है। स्थानीय कोहरा अनुमान में छूट सकता है। बाहर जाने से पहले अपने आसपास की स्थिति देखें।',
+    en: 'The forecast looks more favourable. The model can miss local fog. Check conditions around you before heading out.',
   },
   caution: {
     hi: 'सैर से पहले मौसम और हवा की जानकारी ध्यान से देखें।',
@@ -179,7 +179,8 @@ export function createApi(options: { store: Store; environment: ReturnType<typeo
   }
 
   return async (request: Request, requestId: string = randomUUID(), ip = 'loopback') => {
-    const headers = { 'Cache-Control': 'no-store' };
+    const headers = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer' };
     try {
       const { data, status = 200 } = await route(request, ip);
       return Response.json({ data, requestId }, { status, headers });

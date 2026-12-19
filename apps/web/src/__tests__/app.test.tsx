@@ -32,6 +32,7 @@ function makeEnvironment(overrides: Partial<EnvironmentResponse> = {}): Environm
   const now = Date.now();
   const recent = new Date(now - 10 * 60_000).toISOString();
   const validAt = new Date(Math.floor(now / 3_600_000) * 3_600_000).toISOString();
+  const nextDay = new Date(now + 86_400_000).toISOString().slice(0, 10);
   return {
     snapshot: {
       mode: 'live',
@@ -68,10 +69,10 @@ function makeEnvironment(overrides: Partial<EnvironmentResponse> = {}): Environm
     },
     window: {
       status: 'FOUND',
-      start: '2026-12-17T04:30:00.000Z',
-      end: '2026-12-17T05:00:00.000Z',
-      runStart: '2026-12-17T04:00:00.000Z',
-      runEnd: '2026-12-17T06:00:00.000Z',
+      start: `${nextDay}T04:30:00.000Z`,
+      end: `${nextDay}T05:00:00.000Z`,
+      runStart: `${nextDay}T04:00:00.000Z`,
+      runEnd: `${nextDay}T06:00:00.000Z`,
       evaluatedAt: recent,
       mode: 'live',
       ruleVersion: 'v1',
@@ -152,7 +153,7 @@ describe('Sahaara App', () => {
     await user.click(screen.getByRole('button', { name: /नई दिल्ली/i }));
 
     // Advisory, walking window, readings, and Hindi audio appear
-    expect(await screen.findByText('अभी सैर पर जाएं')).toBeInTheDocument();
+    expect(await screen.findByText('अनुमान में स्थिति बेहतर है')).toBeInTheDocument();
     expect(screen.getByText('सैर के लिए बेहतर समय')).toBeInTheDocument();
     expect(screen.getByText('2.5 किमी')).toBeInTheDocument();
     expect(screen.getByText('42')).toBeInTheDocument();
@@ -165,7 +166,7 @@ describe('Sahaara App', () => {
 
     // Switch to English
     await user.click(screen.getByRole('button', { name: 'English' }));
-    expect(await screen.findByText('Walk now')).toBeInTheDocument();
+    expect(await screen.findByText('Forecast looks more favourable')).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('en');
     expect(
       await screen.findByText('The forecast looks more favourable for walking.'),
@@ -210,15 +211,15 @@ describe('Sahaara App', () => {
     expect(screen.getByText('0 %')).toBeInTheDocument();
     expect(screen.getByText('0 km/h')).toBeInTheDocument();
     expect(screen.getByText('0')).toBeInTheDocument();
-    expect(screen.getByText('Wait for later')).toBeInTheDocument();
-    expect(screen.getByText(/Walk after 10:00 am/i)).toBeInTheDocument();
+    expect(screen.getByText('Consider a later time')).toBeInTheDocument();
+    expect(screen.getByText(/Favourable forecast from 10:00 am/i)).toBeInTheDocument();
   });
 
   it.each<[AdvisoryStatus, string]>([
-    ['favourable', 'Walk now'],
-    ['caution', 'Be careful'],
-    ['consider_later', 'Wait for later'],
-    ['uncertain', 'Wait — data incomplete'],
+    ['favourable', 'Forecast looks more favourable'],
+    ['caution', 'Forecast calls for caution'],
+    ['consider_later', 'Consider a later time'],
+    ['uncertain', 'Forecast data incomplete'],
   ])('renders %s advisory state with plain language and no safety guarantee', async (status, headline) => {
     const env = makeEnvironment({
       advisory: {
@@ -295,7 +296,7 @@ describe('Sahaara App', () => {
     expect(screen.getByText(/Only one environmental source responded/i)).toBeInTheDocument();
     // Voice text remains visible and no broken play button appears when audioUrl is null
     expect(
-      screen.getByText(/Some forecast information is unavailable, so we cannot suggest/i),
+      await screen.findByText(/Some forecast information is unavailable, so we cannot suggest/i),
     ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Listen to advisory/i })).not.toBeInTheDocument();
   });
@@ -327,7 +328,7 @@ describe('Sahaara App', () => {
     failEnv = false;
     await user.click(screen.getByRole('button', { name: 'Try again' }));
 
-    expect(await screen.findByText('Walk now')).toBeInTheDocument();
+    expect(await screen.findByText('Forecast looks more favourable')).toBeInTheDocument();
     const playBtn = await screen.findByRole('button', { name: /Listen to advisory/i });
     await user.click(playBtn);
 
@@ -579,7 +580,7 @@ describe('Sahaara App', () => {
 
     render(<App apiClient={client} fetchBaseline={async () => null} />);
 
-    await screen.findByText('Walk now');
+    await screen.findByText('Forecast looks more favourable');
     await user.click(screen.getByRole('button', { name: /Customize walking hours/i }));
 
     const startInput = screen.getByLabelText('Earliest start');
@@ -617,4 +618,18 @@ describe('Sahaara App', () => {
       await screen.findByText('Preferences saved and forecast updated.'),
     ).toBeInTheDocument();
   });
+});
+
+it('withholds an old favourable window and requests cautious voice when a source is stale', async () => {
+  const env = makeEnvironment();
+  env.snapshot.weatherFetchedAt = new Date(Date.now() - 91 * 60_000).toISOString();
+  const client = createMockClient({
+    initialPrefs: makePreferences({ language: 'en', location: { lat: 28.6, lon: 77.2 } }),
+    environment: env,
+  });
+  render(<App apiClient={client} fetchBaseline={async () => null} />);
+  expect(await screen.findByText('Forecast data incomplete')).toBeInTheDocument();
+  expect(screen.getByText('Refresh the forecast to check for a new walking window.')).toBeInTheDocument();
+  expect(client.getVoice).toHaveBeenCalledWith('uncertain', 'en');
+  expect(client.getVoice).not.toHaveBeenCalledWith('favourable', 'en');
 });

@@ -52,33 +52,10 @@ The optimizer searches the next 24 hours for a full future UTC hour boundary and
 
 Weather and air-quality numbers are forecasts, with separate timestamps for the forecast hour and retrieval. Regional air quality uses CAMS model data and cannot resolve street-level exposure. The 0.1-degree cache grid is a request deduplication choice. [Open-Meteo Weather API](https://open-meteo.com/en/docs) · [Open-Meteo Air Quality API and CAMS attribution](https://open-meteo.com/en/docs/air-quality-api) · [Open-Meteo usage limits](https://open-meteo.com/en/pricing)
 
-## AWS verification and deployment
+## Release and deployment notes
 
-Install AWS CLI and SAM CLI. Authenticate using your local AWS profile and check the account before deploying. Sahaara's selected AWS project Region is Sydney (`ap-southeast-2`). Confirm the project and budget before deployment. AWS lists Kajal Hindi and neural Polly in Sydney. [Lambda runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html) · [Polly neural voices](https://docs.aws.amazon.com/polly/latest/dg/neural-voices.html)
+- [Run the demo locally](docs/demo.md) and [test phone GPS over HTTPS](docs/phone-test.md).
+- [Read the architecture](docs/architecture.md), [security and readiness review](docs/readiness.md), and [Delhi visibility backtest](docs/backtest.md).
+- [Use the Sydney deployment runbook](docs/deploy.md) once AWS project verification and the spending check clear. It includes the exact preparation, change-set review, rollout, and smoke-test commands.
 
-```bash
-export SAHAARA_AWS_PROFILE=sahaara
-export SAHAARA_FRONTEND_ORIGIN=https://your-frontend.example
-aws sts get-caller-identity --profile "$SAHAARA_AWS_PROFILE"
-aws polly describe-voices --profile "$SAHAARA_AWS_PROFILE" --region ap-southeast-2 --language-code hi-IN --engine neural --query 'Voices[].Id'
-npm run build
-sam validate --lint --template-file infra/template.yaml --region ap-southeast-2
-```
-
-Before deploying, price a four-day demo scenario in Sydney and approve a spending budget. For an initial estimate use 10,000 HTTP requests, 10,100 Lambda invocations including the hourly job, a few DynamoDB operations per request, and at most a few thousand synthesized characters for a warm fixed-template cache. Add S3 requests and transfer, CloudWatch and stack artifacts. The suggested budget alert is USD 5 and does not cap charges. Check active pricing and account credits before creating resources. [API Gateway pricing](https://aws.amazon.com/api-gateway/pricing/) · [Lambda pricing](https://aws.amazon.com/lambda/pricing/) · [DynamoDB pricing](https://aws.amazon.com/dynamodb/pricing/) · [Polly pricing](https://aws.amazon.com/polly/pricing/)
-
-```bash
-sam deploy --template-file infra/template.yaml --stack-name sahaara-demo \
-  --resolve-s3 --capabilities CAPABILITY_IAM --region ap-southeast-2 \
-  --profile "$SAHAARA_AWS_PROFILE" --confirm-changeset \
-  --parameter-overrides "FrontendOrigin=$SAHAARA_FRONTEND_ORIGIN"
-```
-
-Use the stack's `ApiUrl` output as the frontend base URL. Verify both forecast timestamps, play Hindi audio on a phone and have a fluent speaker review the wording. A successful voice request should have `status: available`, a playable signed URL and Hindi text. Use `HindiVoice=Aditi` for an explicit standard-voice deployment if needed.
-
-For teardown, read `VoiceBucket` from the stack outputs. If it contains only Sahaara demo audio, empty that named bucket and delete the stack. SAM's managed deployment bucket is separate and may be shared with other stacks.
-
-```bash
-aws s3 rm "s3://$SAHAARA_VOICE_BUCKET/voice/" --recursive --profile "$SAHAARA_AWS_PROFILE" --region ap-southeast-2
-sam delete --stack-name sahaara-demo --profile "$SAHAARA_AWS_PROFILE" --region ap-southeast-2
-```
+Cloud deployment, live Telegram receipt, and physical-phone checks remain pending. All routine project checks run with `npm run check`.
