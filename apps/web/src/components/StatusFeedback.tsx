@@ -1,11 +1,11 @@
-import { AlertCircle, RefreshCw } from 'lucide-react';
+import { AlertCircle, LoaderCircle, RefreshCw } from 'lucide-react';
 import type { Translations } from '../i18n/translations';
 
 export function DashboardSkeleton({ message }: { message: string }) {
   return (
     <div aria-busy="true" aria-label={message} className="space-y-4">
-      <div className="rounded-2xl border border-border bg-surface p-5">
-        <p className="text-base font-semibold text-ink-muted">{message}</p>
+      <div className="surface-card">
+        <p role="status" className="flex items-center gap-3 text-base font-semibold text-ink-muted"><LoaderCircle className="size-5 animate-spin text-brand" aria-hidden="true" />{message}</p>
         <div className="mt-4 h-7 w-40 animate-pulse rounded-full bg-surface-subtle" />
         <div className="mt-3 h-8 w-4/5 animate-pulse rounded-lg bg-surface-subtle" />
         <div className="mt-2 h-16 w-full animate-pulse rounded-lg bg-surface-subtle" />

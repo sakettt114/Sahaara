@@ -1,3 +1,4 @@
+import { CalendarDays, FolderOpen, History } from 'lucide-react';
 import { useState } from 'react';
 import type { HistoricalReplay } from '../../../../packages/core/src/index';
 import type { SahaaraApiClient } from '../api/client';
@@ -28,24 +29,25 @@ export function HistoricalReplayPanel({ client, language }: { client: SahaaraApi
   const time = new Intl.DateTimeFormat(hi ? 'hi-IN' : 'en-IN', {
     timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short',
   });
-  const button = 'min-h-12 rounded-xl border border-border px-4 py-2 font-bold disabled:opacity-50';
+  const button = 'inline-flex items-center justify-center gap-2 min-h-12 rounded-xl border border-border px-4 py-2 font-bold disabled:opacity-50';
   return (
-    <section aria-labelledby="history-label" className="space-y-3 rounded-2xl border border-border bg-surface p-5">
-      <h2 id="history-label" className="text-xl font-bold">{hi ? 'पुराने मौसम का रीप्ले' : 'Historical weather replay'}</h2>
+    <section aria-labelledby="history-label" className="surface-card space-y-3">
+      <div className="section-heading"><span className="panel-icon"><History size={24} aria-hidden="true" /></span><h2 id="history-label">{hi ? 'पुराने मौसम का रीप्ले' : 'Historical weather replay'}</h2></div>
       {!data && <button className={button} type="button" disabled={loading} onClick={() => void open()}>
-        {hi ? 'दिल्ली हवाई अड्डे के पुराने रिकॉर्ड देखें' : 'Open archived Delhi airport observations'}
+        <FolderOpen size={19} aria-hidden="true" />{hi ? 'दिल्ली हवाई अड्डे के पुराने रिकॉर्ड देखें' : 'Open archived Delhi airport observations'}
       </button>}
-      {failed && <p role="alert">{hi ? 'पुराने रिकॉर्ड उपलब्ध नहीं हैं।' : 'Historical observations are unavailable.'}</p>}
+      {failed && <p role="alert" className="inline-feedback inline-feedback--error">{hi ? 'पुराने रिकॉर्ड उपलब्ध नहीं हैं।' : 'Historical observations are unavailable.'}</p>}
       {data && item && (
         <>
           <p>{hi ? 'पुराना रिकॉर्ड · दिल्ली हवाई अड्डा' : 'Archive · Delhi airport'} ({data.station})</p>
           <p>{hi ? 'ये हवाई अड्डे की पुरानी रीडिंग हैं। AQI उपलब्ध नहीं है।' :
             'These are archived airport observations. AQI is unavailable.'}</p>
-          <div aria-live="polite" className="rounded-xl bg-surface-subtle p-4">
-            <p className="font-bold">{time.format(Date.parse(item.at))} IST</p>
+          <div aria-live="polite" className="replay-reading">
+            <p className="font-bold flex items-center gap-2"><CalendarDays size={19} aria-hidden="true" />{time.format(Date.parse(item.at))} IST</p>
             <p>{hi ? 'दृश्यता' : 'Visibility'}: {item.visibilityM === null ? '—' : `${item.visibilityM} m`}</p>
             <p>{hi ? 'तापमान' : 'Temperature'}: {item.temperatureC === null ? '—' : `${item.temperatureC} °C`}</p>
           </div>
+          <progress className="replay-progress" max={data.observations.length} value={index + 1} aria-label={hi ? 'रीप्ले में प्रगति' : 'Replay progress'} />
           <div className="flex flex-wrap gap-2">
             <button className={button} disabled={index === 0} type="button" onClick={() => setIndex(value => value - 1)}>{hi ? 'पिछली रीडिंग' : 'Previous observation'}</button>
             <button className={button} disabled={index >= data.observations.length - 1} type="button" onClick={() => setIndex(value => value + 1)}>{hi ? 'अगली रीडिंग' : 'Next observation'}</button>

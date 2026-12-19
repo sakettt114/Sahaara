@@ -1,3 +1,4 @@
+import { Footprints, LocateFixed, MapPin, Volume2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { startWalk, updateWalk, validZone } from '../../../../packages/core/src/geofence';
 import type { WalkZone } from '../../../../packages/core/src/geofence';
@@ -25,8 +26,8 @@ const demoSamples = [
 ];
 
 const inputClass = 'min-h-12 w-full rounded-xl border border-border bg-canvas px-3 text-base';
-const secondary = 'min-h-12 rounded-xl border border-border bg-surface px-4 py-2 font-bold text-ink';
-const primary = 'min-h-12 rounded-xl bg-brand px-4 py-2 font-bold text-white disabled:opacity-50';
+const secondary = 'inline-flex items-center justify-center gap-2 min-h-12 rounded-xl border border-border bg-surface px-4 py-2 font-bold text-ink';
+const primary = 'inline-flex items-center justify-center gap-2 min-h-12 rounded-xl bg-brand px-4 py-2 font-bold text-white disabled:opacity-50';
 
 function loadZone(): WalkZone | null {
   try {
@@ -219,11 +220,11 @@ export function WalkingZone({ language, client, familyLinks = [] }: {
   const seconds = Math.floor(elapsedMs / 1000) % 60;
 
   return (
-    <section aria-labelledby="walking-zone" className="space-y-4 rounded-2xl border border-border bg-surface p-5">
-      <h2 id="walking-zone" className="text-xl font-bold">{t.heading}</h2>
+    <section aria-labelledby="walking-zone" className="surface-card space-y-4">
+      <div className="section-heading"><span className="panel-icon"><MapPin size={24} aria-hidden="true" /></span><h2 id="walking-zone">{t.heading}</h2></div>
       {!running && (
         <>
-          <p>{t.setup}</p>
+          <p className="text-ink-muted">{t.setup}</p>
           <form className="space-y-3" onSubmit={event => { event.preventDefault(); saveZone(); }}>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="font-semibold">{t.latitude}<input className={inputClass} value={lat}
@@ -234,7 +235,7 @@ export function WalkingZone({ language, client, familyLinks = [] }: {
             <label className="block font-semibold">{t.radius}<input className={inputClass} value={radius}
               onChange={event => setRadius(event.target.value)} type="number" min="50" max="2000" required /></label>
             <div className="flex flex-wrap gap-2">
-              <button className={secondary} type="button" onClick={locate} disabled={locating}>{locating ? t.locating : t.current}</button>
+              <button className={secondary} type="button" onClick={locate} disabled={locating}><LocateFixed size={18} aria-hidden="true" />{locating ? t.locating : t.current}</button>
               <button className={secondary} type="submit" disabled={locating}>{t.save}</button>
             </div>
           </form>
@@ -249,23 +250,38 @@ export function WalkingZone({ language, client, familyLinks = [] }: {
             </label>
           )}
           <div className="flex flex-wrap gap-2">
-            <button className={primary} type="button" disabled={!zone || locating || condition === 'starting' || condition === 'ending'} onClick={() => void start('real')}>{t.start}</button>
+            <button className={primary} type="button" disabled={!zone || locating || condition === 'starting' || condition === 'ending'} onClick={() => void start('real')}><Footprints size={19} aria-hidden="true" />{t.start}</button>
             <button className={secondary} type="button" disabled={locating || condition === 'starting' || condition === 'ending'} onClick={() => void start('simulation')}>{t.simulate}</button>
           </div>
         </>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <label className="inline-flex min-h-12 items-center gap-2 font-semibold">
-          <input type="checkbox" checked={spoken} onChange={event => setSpoken(event.target.checked)} />{t.voice}
+          <input className="size-5 accent-brand" type="checkbox" checked={spoken} onChange={event => setSpoken(event.target.checked)} />{t.voice}
         </label>
-        <button className={secondary} type="button" onClick={speak}>{t.testVoice}</button>
+        <button className={secondary} type="button" onClick={speak}><Volume2 size={19} aria-hidden="true" />{t.testVoice}</button>
       </div>
       {walk && state && (
-        <div className="space-y-3 rounded-xl bg-surface-subtle p-4">
-          <p className="font-bold">{walk.mode === 'simulation' ? t.demo : t.live}</p>
+        <div className="session-card">
+          {running && (
+            <figure>
+              <div className="zone-visual" data-outside={state.status === 'OUTSIDE' || state.status === 'PENDING_EXIT'}
+                data-uncertain={state.status === 'UNKNOWN'} aria-hidden="true">
+                <span className="zone-ring"><MapPin size={24} />
+                  {state.lastFix && <Footprints size={24} className="zone-fix" style={{
+                    left: `${50 + Math.min(state.lastFix.distanceM / walk.zone.radiusM, 1.45) * 50}%`,
+                  }} />}
+                </span>
+              </div>
+              <figcaption className="mt-1.5 text-sm text-ink-muted">
+                {language === 'hi' ? 'क्षेत्र के केंद्र से अनुमानित दूरी' : 'Approximate distance from the zone centre'}
+              </figcaption>
+            </figure>
+          )}
+          <p className="session-badge"><Footprints size={17} aria-hidden="true" />{walk.mode === 'simulation' ? t.demo : t.live}</p>
           {walk.mode === 'simulation' && <p>{t.demoHint}</p>}
           <div aria-live="polite">
-            <p className="text-xl font-bold">{t.status[state.status]}</p>
+            <p className={`text-2xl font-bold ${state.status === 'OUTSIDE' ? 'text-consider-ink' : ''}`}>{t.status[state.status]}</p>
             {state.reason && t.reason[state.reason] && running && <p>{t.reason[state.reason]}</p>}
             {realIssue && <p>{t[realIssue === 'denied' ? 'permission' : realIssue]}</p>}
           </div>

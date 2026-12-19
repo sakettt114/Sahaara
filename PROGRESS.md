@@ -100,6 +100,13 @@ Backend and AWS infrastructure.
 - Telegram setup and actual receipt are pending a dedicated test bot and consenting private chat. Webhook checks, linked-chat authorization, delivery failure handling, and deduplication remain covered locally.
 - Final verification passed lint, types, 27 web tests, both production builds, and 22 backend/core tests including the separate DynamoDB Local run. Sydney SAM lint passed offline.
 
+### Final frontend redesign
+
+- Applied a warm cream and forest-green visual system with amber and red forecast states, bilingual navigation, and consistent cards. The dashboard puts the advisory, voice guidance, conditions, and hourly outlook first, with walking, family sharing, and replay below.
+- Added an approximate distance diagram driven by the existing walking-zone state. Restyled adult approval, family status and alerts, and the historical replay without changing API contracts, GPS handling, consent, or forecast thresholds. Removed the decorative photo at the owner’s request and placed voice guidance beside the forecast on desktop.
+- Verified actual Firefox screenshots at 1440 × 1040 and 390 × 844 using live local forecast data. Checked Hindi reflow, saved forecast and conditions views, and confirmed a simulated sustained exit. Axe reported zero violations in the desktop and expanded mobile states scanned. Physical phone and assistive-technology checks remain pending.
+- `npm run check` passed lint, typechecks, the web suite, and both builds. The separate DynamoDB Local run passed all backend/core tests. No AWS resources were changed.
+
 ## Ved
 
 Frontend and integration.

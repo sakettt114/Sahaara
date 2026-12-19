@@ -1,3 +1,4 @@
+import { ArrowUpRight, Footprints, Sun } from 'lucide-react';
 import { assess, compareUpcomingHour } from '../../../packages/core/src/index';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { fetchAirQualityBaseline, type AirBaseline } from './api/baseline';
@@ -410,7 +411,20 @@ export function App({ apiClient: injectedClient, fetchBaseline }: AppProps = {})
 
       <HeaderBar language={language} t={t} onLanguageChange={handleLanguageChange} />
 
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[540px] space-y-4 px-4 py-4">
+      <main id="main-content" tabIndex={-1} className="page-shell">
+        <div className="dashboard-intro">
+          <div>
+            <div className="dashboard-kicker"><Sun size={19} aria-hidden="true" />
+              {language === 'hi' ? 'सर्दियों की सैर का साथी' : 'Winter walking companion'}
+            </div>
+            <h2 className="display-title">{language === 'hi' ? 'आपकी सुबह की सैर' : 'Your morning walk'}</h2>
+          </div>
+          <a className="dashboard-shortcut" href="#walking-zone">
+            <Footprints size={21} aria-hidden="true" />
+            {language === 'hi' ? 'सैर की तैयारी' : 'Prepare your walk'}
+            <ArrowUpRight size={17} aria-hidden="true" />
+          </a>
+        </div>
         <LocationPanel
           language={language}
           t={t}
@@ -444,36 +458,6 @@ export function App({ apiClient: injectedClient, fetchBaseline }: AppProps = {})
               onRefreshVoice={() => fetchVoice(voiceTemplate, language)}
             />
 
-            {expiredWindow ? <p role="status" className="rounded-2xl border border-border bg-surface p-5">
-              {language === 'hi' ? 'सैर का नया समय देखने के लिए अनुमान ताज़ा करें।' : 'Refresh the forecast to check for a new walking window.'}
-            </p> : <WalkingWindowCard
-              windowResult={environment.window}
-              advisoryStatus={shownAdvisory.status}
-              comparison={environment.relativeForecast === undefined
-                ? compareUpcomingHour(environment.snapshot, environment.current, nowMs, preferences.comfort)
-                : environment.relativeForecast}
-              now={nowMs}
-              weatherFresh={weatherFresh}
-              airFresh={airFresh}
-              timeZone={preferences.timeZone}
-              durationMinutes={preferences.durationMinutes}
-              language={language}
-              t={t}
-              onOpenPreferences={handleOpenPreferencesFromWindow}
-            />}
-
-            <HourlyOutlook
-              hours={environment.snapshot.hours}
-              validAt={environment.advisory.validAt}
-              windowResult={expiredWindow ? { ...environment.window, status: 'NO_FAVOURABLE_WINDOW' } : environment.window}
-              comfort={preferences.comfort}
-              weatherFresh={weatherFresh}
-              airFresh={airFresh}
-              timeZone={preferences.timeZone}
-              language={language}
-              t={t}
-            />
-
             <EnvironmentMetrics
               current={environment.current}
               advisory={shownAdvisory}
@@ -484,6 +468,39 @@ export function App({ apiClient: injectedClient, fetchBaseline }: AppProps = {})
               language={language}
               t={t}
             />
+
+            <div className="dashboard-timing">
+              {expiredWindow ? <p role="status" className="rounded-2xl border border-border bg-surface p-5">
+                {language === 'hi' ? 'सैर का नया समय देखने के लिए अनुमान ताज़ा करें।' : 'Refresh the forecast to check for a new walking window.'}
+              </p> : <WalkingWindowCard
+                windowResult={environment.window}
+                advisoryStatus={shownAdvisory.status}
+                comparison={environment.relativeForecast === undefined
+                  ? compareUpcomingHour(environment.snapshot, environment.current, nowMs, preferences.comfort)
+                  : environment.relativeForecast}
+                now={nowMs}
+                weatherFresh={weatherFresh}
+                airFresh={airFresh}
+                timeZone={preferences.timeZone}
+                durationMinutes={preferences.durationMinutes}
+                language={language}
+                t={t}
+                onOpenPreferences={handleOpenPreferencesFromWindow}
+              />}
+
+              <HourlyOutlook
+                hours={environment.snapshot.hours}
+                validAt={environment.advisory.validAt}
+                windowResult={expiredWindow ? { ...environment.window, status: 'NO_FAVOURABLE_WINDOW' } : environment.window}
+                comfort={preferences.comfort}
+                weatherFresh={weatherFresh}
+                airFresh={airFresh}
+                timeZone={preferences.timeZone}
+                language={language}
+                t={t}
+              />
+
+            </div>
 
             <FreshnessAndSources
               snapshot={environment.snapshot}
@@ -496,29 +513,31 @@ export function App({ apiClient: injectedClient, fetchBaseline }: AppProps = {})
           </>
         ) : null}
 
-        <WalkingZone language={language} client={client} familyLinks={familyLinks} />
-        <FamilyPanel language={language} adult={client} family={familyClient} onAdultLinks={setFamilyLinks} />
-        <HistoricalReplayPanel client={client} language={language} />
+        <div className="dashboard-tools">
+          <WalkingZone language={language} client={client} familyLinks={familyLinks} />
+          <FamilyPanel language={language} adult={client} family={familyClient} onAdultLinks={setFamilyLinks} />
+          <HistoricalReplayPanel client={client} language={language} />
 
-        {selectedLocation ? (
-          <PreferencesPanel
-            preferences={preferences}
-            t={t}
-            open={prefsOpen}
-            saving={savingPrefs}
-            savedMessage={prefsSavedMessage}
-            saveError={prefsSaveError}
-            onToggleOpen={() => {
-              setPrefsOpen(open => !open);
-              setPrefsSavedMessage(null);
-              setPrefsSaveError(null);
-            }}
-            onSave={handleSavePreferences}
-          />
-        ) : null}
+          {selectedLocation ? (
+            <PreferencesPanel
+              preferences={preferences}
+              t={t}
+              open={prefsOpen}
+              saving={savingPrefs}
+              savedMessage={prefsSavedMessage}
+              saveError={prefsSaveError}
+              onToggleOpen={() => {
+                setPrefsOpen(open => !open);
+                setPrefsSavedMessage(null);
+                setPrefsSaveError(null);
+              }}
+              onSave={handleSavePreferences}
+            />
+          ) : null}
+        </div>
       </main>
 
-      <footer className="mx-auto max-w-[540px] px-4 pb-6 pt-2 text-center text-sm text-ink-muted">
+      <footer className="page-footer">
         <p>{t.footerScopeNote}</p>
       </footer>
     </div>

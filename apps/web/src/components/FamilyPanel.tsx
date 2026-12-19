@@ -1,3 +1,4 @@
+import { Activity, CircleAlert, HeartHandshake, KeyRound, ShieldCheck, UsersRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { SahaaraApiClient } from '../api/client';
 import type { Language } from '../api/types';
@@ -10,7 +11,7 @@ type SharedStatus = {
   lastUpdateAt: number; endedAt: number | null;
   alert: { episode: number; at: number; delivery: 'in_app' | 'pending' | 'sent' | 'failed' | 'uncertain' } | null;
 };
-const button = 'min-h-12 rounded-xl border border-border bg-surface px-4 py-2 font-bold';
+const button = 'inline-flex justify-center items-center gap-2 min-h-12 rounded-xl border border-border bg-surface px-4 py-2 font-bold';
 const copy = {
   en: {
     title: 'Family sharing', adult: 'Manage sharing', family: 'Family dashboard', create: 'Create pairing code',
@@ -129,13 +130,13 @@ export function FamilyPanel({ language, adult, family, onAdultLinks }: {
   }
 
   return (
-    <section className="space-y-4 rounded-2xl border border-border bg-surface p-5" aria-labelledby="family-title">
-      <h2 id="family-title" className="text-xl font-bold">{t.title}</h2>
-      <div className="flex flex-wrap gap-2">
-        <button className={button} type="button" disabled={busy} aria-pressed={view === 'adult'} onClick={() => select('adult')}>{t.adult}</button>
-        <button className={button} type="button" disabled={busy} aria-pressed={view === 'family'} onClick={() => select('family')}>{t.family}</button>
+    <section className="surface-card space-y-4" aria-labelledby="family-title">
+      <div className="section-heading"><span className="panel-icon"><HeartHandshake size={24} aria-hidden="true" /></span><h2 id="family-title">{t.title}</h2></div>
+      <div className="segmented-control">
+        <button className={button} type="button" disabled={busy} aria-pressed={view === 'adult'} onClick={() => select('adult')}><ShieldCheck size={19} aria-hidden="true" />{t.adult}</button>
+        <button className={button} type="button" disabled={busy} aria-pressed={view === 'family'} onClick={() => select('family')}><UsersRound size={19} aria-hidden="true" />{t.family}</button>
       </div>
-      {error && <p role="alert">{t.failure}</p>}
+      {error && <p role="alert" className="inline-feedback inline-feedback--error"><CircleAlert size={20} aria-hidden="true" />{t.failure}</p>}
       {view && (
         <div className="space-y-3">
           <button type="button" className={button} onClick={() => { setError(false); setRefresh(value => value + 1); }}>{t.refresh}</button>
@@ -143,7 +144,7 @@ export function FamilyPanel({ language, adult, family, onAdultLinks }: {
             <>
               <button className={button} type="button" disabled={busy} onClick={() => void act(async () =>
                 setPair(await client.familyRequest<typeof pair>('/pairing/codes', {})))}>{t.create}</button>
-              {pair && <p role="status"><strong className="font-mono text-xl">{pair.code}</strong> · {t.expires} {new Date(pair.expiresAt).toLocaleTimeString(language)}</p>}
+              {pair && <p role="status" className="pair-code"><KeyRound size={19} aria-hidden="true" /><strong className="font-mono text-xl">{pair.code}</strong> · {t.expires} {new Date(pair.expiresAt).toLocaleTimeString(language)}</p>}
             </>
           ) : (
             <>
@@ -167,11 +168,11 @@ export function FamilyPanel({ language, adult, family, onAdultLinks }: {
                 if (url.origin === 'https://t.me') setLinkUrl(url.href);
               })}>{t.telegram}</button>)}
               {linkUrl && !telegram.linked && <a className="block min-h-12 underline" href={linkUrl} rel="noreferrer" target="_blank">{t.contact}</a>}
-              {sessions.length === 0 && <p>{t.empty}</p>}
+              {sessions.length === 0 && <p className="inline-feedback"><Activity size={21} aria-hidden="true" />{t.empty}</p>}
               {sessions.map(session => (
-                <article key={session.id} className="rounded-xl bg-surface-subtle p-4" aria-label={t[session.phase]}>
+                <article key={session.id} className="family-session" data-phase={session.phase} aria-label={t[session.phase]}>
                   <div aria-live="polite" aria-atomic="true">
-                    <p className="font-bold">{t[session.phase]} · {session.linkId.slice(0, 8)}</p>
+                    <p className="font-bold flex items-center gap-2"><Activity size={18} aria-hidden="true" />{t[session.phase]} · {session.linkId.slice(0, 8)}</p>
                     {session.phase === 'active' && <p>{walkCopy[language].status[session.status]}</p>}
                   </div>
                   <p>{session.endedAt ? t.ended : t.update} {new Date(session.endedAt ?? session.lastUpdateAt).toLocaleTimeString(language)}</p>
@@ -185,9 +186,9 @@ export function FamilyPanel({ language, adult, family, onAdultLinks }: {
               <p className="font-bold">{link.state === 'active' ? t.paired : t.pending} · {link.id.slice(0, 8)}</p>
               {view === 'adult' && link.state === 'pending' && (
                 <>
-                  <label className="flex min-h-12 items-center gap-2"><input type="checkbox" checked={consent[link.id]?.status ?? false}
+                  <label className="flex min-h-12 items-center gap-2"><input className="size-5 accent-brand shrink-0" type="checkbox" checked={consent[link.id]?.status ?? false}
                     onChange={event => setConsent({ ...consent, [link.id]: { status: event.target.checked, alerts: consent[link.id]?.alerts ?? false } })} />{t.statusConsent}</label>
-                  <label className="flex min-h-12 items-center gap-2"><input type="checkbox" checked={consent[link.id]?.alerts ?? false}
+                  <label className="flex min-h-12 items-center gap-2"><input className="size-5 accent-brand shrink-0" type="checkbox" checked={consent[link.id]?.alerts ?? false}
                     onChange={event => setConsent({ ...consent, [link.id]: { status: consent[link.id]?.status ?? false, alerts: event.target.checked } })} />{t.alertConsent}</label>
                   <button className={button} type="button" disabled={busy || !consent[link.id]?.status}
                     onClick={() => void act(() => adult.familyRequest(`/pairing/${link.id}/approve`,

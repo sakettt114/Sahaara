@@ -196,151 +196,153 @@ export function AdvisoryCard({
     <section
       aria-label={t.advisorySectionLabel}
       aria-live="polite"
-      className={`rounded-2xl border-2 p-5 ${style.container}`}
+      className={`forecast-hero ${style.container}`}
     >
-      <div className="flex items-start gap-3.5">
-        <div
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-current/15 ${style.iconBg}`}
-          aria-hidden="true"
-        >
-          <StatusIcon className="h-7 w-7" strokeWidth={2.3} />
-        </div>
-
-        <div className="min-w-0 flex-1 space-y-1.5">
-          <span
-            className={`inline-block rounded-full px-3.5 py-1 text-sm font-bold ${style.badge}`}
+      <div className="forecast-content">
+        <div className="forecast-heading flex items-start gap-3.5">
+          <div
+            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-current/15 ${style.iconBg}`}
+            aria-hidden="true"
           >
-            {copy.badge}
-          </span>
-          <h2 className="text-balance text-[30px] font-bold leading-tight text-current">
-            {copy.headline}
-          </h2>
-          <p className="text-lg leading-relaxed text-current/95">{copy.summary}</p>
-        </div>
-      </div>
-
-      {heroReasons.length > 0 ? (
-        <ul className="mt-4 space-y-1.5 rounded-xl border border-current/15 bg-white/75 px-3.5 py-3 text-base font-medium text-ink">
-          {heroReasons.map((reason, idx) => (
-            <li key={`${reason.code}-${idx}`} className="flex items-start gap-2">
-              <span aria-hidden="true" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-current" />
-              <span>{describeReason(reason, language)}</span>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      {/* Spoken guidance card: always renders text and shows tap-to-play button when audioUrl is present */}
-      <div className="mt-4 rounded-xl border border-current/15 bg-surface p-4 text-ink">
-        <div className="flex items-center gap-2 text-base font-bold text-ink">
-          <Volume2 className="h-5 w-5 text-brand" aria-hidden="true" />
-          <h3>{t.voiceHeading}</h3>
-        </div>
-
-        {voiceLoading && !voice ? (
-          <p className="mt-2 text-base text-ink-muted">{t.loadingVoice}</p>
-        ) : voice?.text ? (
-          <p className="mt-2 text-xl font-medium leading-relaxed text-ink" lang={language}>
-            {voice.text}
-          </p>
-        ) : voiceFetchError ? (
-          <div role="alert" className="mt-2 space-y-2">
-            <p className="text-base text-consider-ink">{voiceFetchError}</p>
-            <button
-              type="button"
-              onClick={() => void onRefreshVoice()}
-              className="inline-flex min-h-12 items-center rounded-xl border border-consider-border bg-consider-bg px-4 text-base font-semibold text-consider-ink hover:bg-[#FEE2E2]"
-            >
-              {t.retryAudioButton}
-            </button>
+            <StatusIcon className="h-7 w-7" strokeWidth={2.3} />
           </div>
+
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <span
+              className={`inline-block rounded-full px-3.5 py-1 text-sm font-bold ${style.badge}`}
+            >
+              {copy.badge}
+            </span>
+            <h2 className="forecast-verdict">
+              {copy.headline}
+            </h2>
+            <p className="text-lg leading-relaxed text-current/95">{copy.summary}</p>
+          </div>
+        </div>
+
+        {heroReasons.length > 0 ? (
+          <ul className="forecast-reasons">
+            {heroReasons.map((reason, idx) => (
+              <li key={`${reason.code}-${idx}`} className="flex items-start gap-2">
+                <span aria-hidden="true" className="mt-2 h-2 w-2 shrink-0 rounded-full bg-current" />
+                <span>{describeReason(reason, language)}</span>
+              </li>
+            ))}
+          </ul>
         ) : null}
 
-        <audio
-          ref={audioRef}
-          preload="none"
-          onLoadedMetadata={event => {
-            const el = event.currentTarget;
-            if (Number.isFinite(el.duration)) {
-              setProgress(prev => ({ ...prev, duration: el.duration }));
-            }
-          }}
-          onTimeUpdate={event => {
-            const el = event.currentTarget;
-            setProgress({
-              current: el.currentTime,
-              duration: Number.isFinite(el.duration) ? el.duration : 0,
-            });
-          }}
-          onEnded={() => setPlaybackState('ended')}
-          onPause={() => {
-            setPlaybackState(prev => (prev === 'playing' ? 'paused' : prev));
-          }}
-          onError={() => {
-            setPlaybackState('idle');
-            setPlaybackError(t.voicePlaybackFailed);
-          }}
-        />
+        {/* Spoken guidance card: always renders text and shows tap-to-play button when audioUrl is present */}
+        <div className="voice-panel">
+          <div className="flex items-center gap-2 text-base font-bold text-ink">
+            <Volume2 className="voice-mark" aria-hidden="true" />
+            <h3>{t.voiceHeading}</h3>
+          </div>
 
-        {audioUrl ? (
-          <div className="mt-3.5 space-y-2.5">
-            <button
-              type="button"
-              onClick={handlePlayToggle}
-              disabled={refreshingExpiredAudio || voiceLoading}
-              aria-pressed={playbackState === 'playing'}
-              className="inline-flex min-h-[58px] w-full items-center justify-center gap-3 rounded-xl bg-brand px-5 py-3 text-xl font-bold text-white transition-colors hover:bg-brand-hover disabled:opacity-70"
-            >
-              {playbackState === 'playing' ? (
-                <Pause className="h-6 w-6 shrink-0" aria-hidden="true" />
-              ) : playbackState === 'ended' ? (
-                <RotateCcw className="h-6 w-6 shrink-0" aria-hidden="true" />
-              ) : (
-                <Play className="h-6 w-6 shrink-0" aria-hidden="true" />
-              )}
-              <span>{buttonLabel}</span>
-            </button>
-
-            {progress.duration > 0 && (playbackState === 'playing' || playbackState === 'paused') ? (
-              <div className="space-y-1">
-                <div className="h-2 w-full overflow-hidden rounded-full bg-surface-subtle">
-                  <div
-                    className="h-full bg-brand transition-[width] duration-150"
-                    style={{ width: `${progressPct}%` }}
-                  />
-                </div>
-                <p className="tabular-nums text-right text-xs font-semibold text-ink-muted">
-                  {formatClockSeconds(progress.current)} / {formatClockSeconds(progress.duration)}
-                </p>
-              </div>
-            ) : null}
-
-            {playbackError ? (
-              <div
-                role="alert"
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-consider-border bg-consider-bg px-3.5 py-2.5 text-base text-consider-ink"
+          {voiceLoading && !voice ? (
+            <p className="mt-2 text-base text-ink-muted">{t.loadingVoice}</p>
+          ) : voice?.text ? (
+            <p className="mt-2 text-base leading-relaxed text-ink" lang={language}>
+              {voice.text}
+            </p>
+          ) : voiceFetchError ? (
+            <div role="alert" className="mt-2 space-y-2">
+              <p className="text-base text-consider-ink">{voiceFetchError}</p>
+              <button
+                type="button"
+                onClick={() => void onRefreshVoice()}
+                className="inline-flex min-h-12 items-center rounded-xl border border-consider-border bg-consider-bg px-4 text-base font-semibold text-consider-ink hover:bg-[#FEE2E2]"
               >
-                <span>{playbackError}</span>
-                <button
-                  type="button"
-                  onClick={handleRetryAudio}
-                  className="inline-flex min-h-12 items-center rounded-lg bg-surface px-3.5 font-semibold text-consider-ink underline underline-offset-4"
-                >
-                  {t.retryAudioButton}
-                </button>
-              </div>
-            ) : null}
-          </div>
-        ) : !voiceLoading ? (
-          <p className="mt-3 rounded-xl bg-surface-subtle px-3.5 py-2.5 text-base text-ink-muted">
-            {voice?.status === 'unavailable' ? t.voiceTextFallbackNote : t.voiceUnavailableNote}
-          </p>
-        ) : null}
-      </div>
+                {t.retryAudioButton}
+              </button>
+            </div>
+          ) : null}
 
-      <p className="mt-3.5 text-sm font-medium leading-snug text-current/85">
-        {t.advisoryDisclaimer}
-      </p>
+          <audio
+            ref={audioRef}
+            preload="none"
+            onLoadedMetadata={event => {
+              const el = event.currentTarget;
+              if (Number.isFinite(el.duration)) {
+                setProgress(prev => ({ ...prev, duration: el.duration }));
+              }
+            }}
+            onTimeUpdate={event => {
+              const el = event.currentTarget;
+              setProgress({
+                current: el.currentTime,
+                duration: Number.isFinite(el.duration) ? el.duration : 0,
+              });
+            }}
+            onEnded={() => setPlaybackState('ended')}
+            onPause={() => {
+              setPlaybackState(prev => (prev === 'playing' ? 'paused' : prev));
+            }}
+            onError={() => {
+              setPlaybackState('idle');
+              setPlaybackError(t.voicePlaybackFailed);
+            }}
+          />
+
+          {audioUrl ? (
+            <div className="mt-3.5 space-y-2.5">
+              <button
+                type="button"
+                onClick={handlePlayToggle}
+                disabled={refreshingExpiredAudio || voiceLoading}
+                aria-pressed={playbackState === 'playing'}
+                className="inline-flex min-h-[58px] w-full items-center justify-center gap-3 rounded-xl bg-brand px-5 py-3 text-xl font-bold text-white transition-colors hover:bg-brand-hover disabled:opacity-70"
+              >
+                {playbackState === 'playing' ? (
+                  <Pause className="h-6 w-6 shrink-0" aria-hidden="true" />
+                ) : playbackState === 'ended' ? (
+                  <RotateCcw className="h-6 w-6 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Play className="h-6 w-6 shrink-0" aria-hidden="true" />
+                )}
+                <span>{buttonLabel}</span>
+              </button>
+
+              {progress.duration > 0 && (playbackState === 'playing' || playbackState === 'paused') ? (
+                <div className="space-y-1">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-surface-subtle">
+                    <div
+                      className="h-full bg-brand transition-[width] duration-150"
+                      style={{ width: `${progressPct}%` }}
+                    />
+                  </div>
+                  <p className="tabular-nums text-right text-xs font-semibold text-ink-muted">
+                    {formatClockSeconds(progress.current)} / {formatClockSeconds(progress.duration)}
+                  </p>
+                </div>
+              ) : null}
+
+              {playbackError ? (
+                <div
+                  role="alert"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-consider-border bg-consider-bg px-3.5 py-2.5 text-base text-consider-ink"
+                >
+                  <span>{playbackError}</span>
+                  <button
+                    type="button"
+                    onClick={handleRetryAudio}
+                    className="inline-flex min-h-12 items-center rounded-lg bg-surface px-3.5 font-semibold text-consider-ink underline underline-offset-4"
+                  >
+                    {t.retryAudioButton}
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          ) : !voiceLoading ? (
+            <p className="mt-3 border-t border-border pt-2.5 text-sm text-ink-muted">
+              {voice?.status === 'unavailable' ? t.voiceTextFallbackNote : t.voiceUnavailableNote}
+            </p>
+          ) : null}
+        </div>
+
+        <p className="forecast-disclaimer text-sm font-medium leading-snug text-current/85">
+          {t.advisoryDisclaimer}
+        </p>
+      </div>
     </section>
   );
 }

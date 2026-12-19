@@ -1,3 +1,4 @@
+import { Clock3, Moon, Sun } from 'lucide-react';
 import type {
   AdvisoryStatus,
   ComfortRange,
@@ -79,13 +80,13 @@ export function HourlyOutlook({
   const winEndMs = windowResult.status === 'FOUND' ? Date.parse(windowResult.end) : null;
 
   return (
-    <section aria-label={t.outlookTitle} className="rounded-2xl border border-border bg-surface p-5">
-      <div>
+    <section aria-label={t.outlookTitle} className="surface-card outlook-card">
+      <div className="section-heading"><span className="panel-icon"><Clock3 size={24} aria-hidden="true" /></span><div>
         <h2 className="text-lg font-bold text-ink">{t.outlookTitle}</h2>
         <p className="text-sm text-ink-muted">{t.outlookSubtitle}</p>
-      </div>
+      </div></div>
 
-      <ul className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+      <ul className="outlook-grid">
         {upcoming.map(hour => {
           const ms = Date.parse(hour.validAt);
           const status = classifyHour(hour, comfort, weatherFresh, airFresh);
@@ -104,17 +105,19 @@ export function HourlyOutlook({
               ? `${formatNumber(Math.round(hour.usAqi))} AQI`
               : null;
 
+          const LightIcon = hour.daylight === true ? Sun : hour.daylight === false ? Moon : Clock3;
           return (
             <li
               key={hour.validAt}
-              className={`rounded-xl border p-3 ${
+              className={`outlook-tile rounded-xl border p-3 ${
                 inSuggestedWindow
                   ? 'border-2 border-favourable-badge bg-favourable-bg/50'
                   : 'border-border bg-canvas'
               }`}
             >
               <div className="flex items-center justify-between gap-1">
-                <span className="tabular-nums text-base font-bold text-ink">
+                <span className="flex items-center gap-1.5 tabular-nums text-base font-bold text-ink">
+                  <LightIcon size={16} className="shrink-0 text-brand" aria-hidden="true" />
                   {formatTimeInZone(hour.validAt, timeZone, language)}
                 </span>
                 {inSuggestedWindow ? (
@@ -126,7 +129,7 @@ export function HourlyOutlook({
 
               <p className="tabular-nums mt-1 text-lg font-bold text-ink">{tempText}</p>
 
-              <p className="mt-1 truncate text-xs font-medium text-ink-muted">
+              <p className="mt-1 text-sm font-medium text-ink-muted">
                 {visText}
                 {aqiText ? ` · ${aqiText}` : ''}
               </p>

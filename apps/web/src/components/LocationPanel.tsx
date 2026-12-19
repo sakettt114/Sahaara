@@ -113,7 +113,7 @@ export function LocationPanel({
   return (
     <section aria-label={t.locationSectionLabel} className="space-y-3">
       {selectedLocation ? (
-        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-border bg-surface px-4 py-3">
+        <div className="location-strip">
           <div className="flex min-w-0 items-center gap-2.5">
             <div
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand"
@@ -137,20 +137,20 @@ export function LocationPanel({
               onClick={onRefresh}
               disabled={isLoadingEnvironment}
               aria-busy={isLoadingEnvironment}
-              className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 text-base font-semibold text-ink transition-colors hover:bg-surface-subtle disabled:opacity-60"
+              className="location-refresh inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 text-base font-semibold text-ink transition-colors hover:bg-surface-subtle disabled:opacity-60"
             >
               <RefreshCw
                 className={`h-5 w-5 ${isLoadingEnvironment ? 'animate-spin' : ''}`}
                 aria-hidden="true"
               />
-              <span>{isLoadingEnvironment ? t.refreshingData : t.refreshData}</span>
+              <span className="location-refresh-label">{isLoadingEnvironment ? t.refreshingData : t.refreshData}</span>
             </button>
 
             <button
               type="button"
               aria-expanded={pickerOpen}
               onClick={onTogglePicker}
-              className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-brand-soft px-3.5 text-base font-semibold text-brand transition-colors hover:bg-[#D5E6F5]"
+              className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-xl bg-brand-soft px-3.5 text-base font-semibold text-brand transition-colors hover:bg-[#D8E6D8]"
             >
               {pickerOpen ? (
                 <>
@@ -166,7 +166,7 @@ export function LocationPanel({
       ) : null}
 
       {showSelectionUi ? (
-        <div className="rounded-2xl border border-border bg-surface p-5">
+        <div className="surface-card">
           <div className="space-y-1.5">
             <h2 className="text-2xl font-bold text-ink">{t.chooseLocationTitle}</h2>
             <p className="text-base text-ink-muted">{t.chooseLocationIntro}</p>
@@ -196,7 +196,7 @@ export function LocationPanel({
 
           <div className="mt-5">
             <h3 className="text-base font-bold text-ink">{t.popularCitiesHeading}</h3>
-            <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="mt-2.5 grid grid-cols-2 gap-2.5 lg:grid-cols-3">
               {CITY_PRESETS.map(preset => {
                 const isSelected =
                   selectedLocation?.source === 'preset' &&
@@ -292,7 +292,7 @@ export function LocationPanel({
 
                 <button
                   type="submit"
-                  className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-brand bg-brand-soft px-4 text-base font-bold text-brand hover:bg-[#D5E6F5]"
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-brand bg-brand-soft px-4 text-base font-bold text-brand hover:bg-[#D8E6D8]"
                 >
                   {t.applyCoordinates}
                 </button>

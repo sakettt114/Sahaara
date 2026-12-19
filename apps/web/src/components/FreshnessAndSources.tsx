@@ -87,7 +87,7 @@ export function FreshnessAndSources({
   return (
     <section
       aria-label={t.freshnessHeading}
-      className="rounded-2xl border border-border bg-surface p-5"
+      className="surface-card"
     >
       <div className="flex items-center gap-2">
         <Clock className="h-5 w-5 text-brand" aria-hidden="true" />

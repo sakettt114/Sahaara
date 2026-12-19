@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  CloudSun,
   Droplets,
   Eye,
   HelpCircle,
@@ -141,12 +142,12 @@ export function EnvironmentMetrics({
 
   return (
     <section aria-label={t.readingsSectionTitle} className="space-y-4">
-      <div className="rounded-2xl border border-border bg-surface p-5">
-        <h2 className="text-xl font-bold text-ink">{t.readingsSectionTitle}</h2>
+      <div className="surface-card">
+        <div className="section-heading"><span className="panel-icon"><CloudSun size={24} aria-hidden="true" /></span><h2>{t.readingsSectionTitle}</h2></div>
 
-        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3">
+        <div className="metric-grid">
           {/* Visibility */}
-          <div className="min-w-0 rounded-xl border border-border bg-canvas p-3.5 sm:p-4">
+          <div className="metric-tile">
             <div className="flex items-center gap-1.5 text-sm font-semibold text-ink-muted sm:text-base">
               <Eye className="h-4 w-4 shrink-0 text-brand sm:h-5 sm:w-5" aria-hidden="true" />
               <span>{t.visibilityLabel}</span>
@@ -165,7 +166,7 @@ export function EnvironmentMetrics({
           </div>
 
           {/* Regional US AQI */}
-          <div className="min-w-0 rounded-xl border border-border bg-canvas p-3.5 sm:p-4">
+          <div className="metric-tile">
             <div className="flex items-center gap-1.5 text-sm font-semibold text-ink-muted sm:text-base">
               <Wind className="h-4 w-4 shrink-0 text-brand sm:h-5 sm:w-5" aria-hidden="true" />
               <span>{t.aqiLabel}</span>
@@ -182,7 +183,7 @@ export function EnvironmentMetrics({
           </div>
 
           {/* Temperature */}
-          <div className="min-w-0 rounded-xl border border-border bg-canvas p-3.5 sm:p-4">
+          <div className="metric-tile">
             <div className="flex items-center gap-1.5 text-sm font-semibold text-ink-muted sm:text-base">
               <Thermometer
                 className="h-4 w-4 shrink-0 text-brand sm:h-5 sm:w-5"
@@ -199,7 +200,7 @@ export function EnvironmentMetrics({
           </div>
 
           {/* Humidity */}
-          <div className="min-w-0 rounded-xl border border-border bg-canvas p-3.5 sm:p-4">
+          <div className="metric-tile">
             <div className="flex items-center gap-1.5 text-sm font-semibold text-ink-muted sm:text-base">
               <Droplets className="h-4 w-4 shrink-0 text-brand sm:h-5 sm:w-5" aria-hidden="true" />
               <span>{t.humidityLabel}</span>
@@ -249,7 +250,7 @@ export function EnvironmentMetrics({
         ) : null}
 
         {baseline ? (
-          <div className="mt-4 rounded-xl border border-border bg-canvas p-4">
+          <div className="insight-panel">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-bold text-ink">{t.baselineTitle}</h3>
               {baselineComparison ? (
@@ -319,7 +320,7 @@ export function EnvironmentMetrics({
 
       {/* Overflow advisory reasons beyond the three primary reasons shown in the verdict card */}
       {extraReasons.length > 0 ? (
-        <div className="rounded-2xl border border-border bg-surface p-5">
+        <div className="surface-card">
           <h3 className="text-lg font-bold text-ink">{t.reasonsHeading}</h3>
           <ul className="mt-3 space-y-2.5">
             {extraReasons.map((reason, index) => (
