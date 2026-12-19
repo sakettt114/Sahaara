@@ -82,6 +82,15 @@ Backend and AWS infrastructure.
 - `npm run check` passed lint, typechecks, 20 backend/core tests, 26 web tests, and both production builds. A two-identity local HTTP smoke passed role isolation, approval, geofence status, completion, revocation, and archive retrieval.
 - AWS resources and infrastructure were left untouched during project verification. The selected Region remains Sydney and the USD 100 ceiling still applies. Hosted integration, real Telegram delivery, physical-device GPS and voice, and backtesting remain pending.
 
+### Day 3 · deployment readiness and visibility backtest
+
+- Replaced process-local family state in the Lambda path with scoped DynamoDB transactions. The default development adapter remains in memory. Pairing, consent, GPS state, and dispatch claims survive separate workers. The existing table schema is unchanged and no AWS resources were accessed or modified.
+- Validated cross-instance code consumption, alert deduplication, expiry, completion, and revocation on DynamoDB Local. `npm run check` passed lint, types, tests, and both builds. The separate emulator run passed 22 backend/core tests; the web suite passed 26 tests. Offline SAM lint passed for Sydney.
+- Verified two isolated Firefox profiles can request pairing, approve consent, share foreground GPS status, show a sustained in-app alert, observe a return and pause, complete a walk, and revoke access. Browser coordinates were injected. The [readiness review](docs/readiness.md) records privacy, permission, error-handling, and accessibility findings.
+- [Delhi IGI visibility backtest](docs/backtest.md): 1,482 matched hours, 187 observed low-visibility hours, 104 false-favourable visibility ratings (55.6%), and 117 misses of the adverse tier (62.6%). Fixed-lead visibility was missing, so the comparison uses a stitched archive and does not validate advance forecasts or the complete walking advisory.
+- Added the [Telegram setup and delivery test](docs/telegram.md). Webhook authorization and replay handling passed automated tests. Live Telegram delivery remains unverified pending a consenting recipient and configured test bot.
+- Sydney project verification and AWS deployment remain pending. The USD 100 ceiling holds. Physical-phone GPS, audible Hindi playback, and a hosted smoke test remain open.
+
 ## Ved
 
 Frontend and integration.

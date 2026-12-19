@@ -1,6 +1,7 @@
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { HttpError } from './http-error.js';
+import { applyTelegramUpdate } from './telegram.js';
 import { historicalReplay } from './historical-replay.js';
 import type { familyService, Principal } from './family.js';
 import { assess, compareUpcomingHour, findWindow } from '../../../packages/core/src/index.js';
@@ -91,7 +92,7 @@ async function jsonBody(request: Request) {
   }
 }
 
-export function createApi(options: { store: Store; environment: ReturnType<typeof environmentService>; voice: Voice; family?: ReturnType<typeof familyService> }) {
+export function createApi(options: { store: Store; environment: ReturnType<typeof environmentService>; voice: Voice; family?: ReturnType<typeof familyService>; telegramWebhookSecret?: string }) {
   const { store, environment, voice, family } = options;
   async function authenticate(request: Request) {
     const token = /^Bearer ([a-f0-9]{64})$/i.exec(request.headers.get('authorization') ?? '')?.[1];
@@ -105,8 +106,16 @@ export function createApi(options: { store: Store; environment: ReturnType<typeo
   async function route(request: Request, ip: string) {
     const { pathname: path, searchParams: query } = new URL(request.url);
     const { method } = request;
+    if (method === 'POST' && path === '/v1/telegram/webhook' && family && options.telegramWebhookSecret) {
+      const header = request.headers.get('x-telegram-bot-api-secret-token') ?? '';
+      const given = Buffer.from(digest(header), 'hex');
+      const expected = Buffer.from(digest(options.telegramWebhookSecret), 'hex');
+      if (!timingSafeEqual(given, expected)) throw new HttpError(403, 'FORBIDDEN', 'Invalid webhook authorization.');
+      await applyTelegramUpdate(await jsonBody(request), family.bindTelegram);
+      return { data: { ok: true } };
+    }
     if (method === 'POST' && path === '/v1/devices') {
-      family?.onboarding(ip);
+      await family?.onboarding(ip);
       const { role } = z.strictObject({ role: family ? z.enum(['adult', 'family']) : z.literal('adult') }).parse(await jsonBody(request));
       const token = randomBytes(32).toString('hex');
       const expiry = Date.now() + 86_400_000;

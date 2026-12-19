@@ -170,8 +170,10 @@ export function FamilyPanel({ language, adult, family, onAdultLinks }: {
               {sessions.length === 0 && <p>{t.empty}</p>}
               {sessions.map(session => (
                 <article key={session.id} className="rounded-xl bg-surface-subtle p-4" aria-label={t[session.phase]}>
-                  <p className="font-bold">{t[session.phase]} · {session.linkId.slice(0, 8)}</p>
-                  {session.phase === 'active' && <p>{walkCopy[language].status[session.status]}</p>}
+                  <div aria-live="polite" aria-atomic="true">
+                    <p className="font-bold">{t[session.phase]} · {session.linkId.slice(0, 8)}</p>
+                    {session.phase === 'active' && <p>{walkCopy[language].status[session.status]}</p>}
+                  </div>
                   <p>{session.endedAt ? t.ended : t.update} {new Date(session.endedAt ?? session.lastUpdateAt).toLocaleTimeString(language)}</p>
                   {session.alert && <p>{t.alert} · {new Date(session.alert.at).toLocaleTimeString(language)} · {t.delivery[session.alert.delivery]}</p>}
                 </article>

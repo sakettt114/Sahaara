@@ -5,6 +5,9 @@ import { DynamoDBDocumentClient, GetCommand, PutCommand } from '@aws-sdk/lib-dyn
 import { PollyClient, SynthesizeSpeechCommand } from '@aws-sdk/client-polly';
 import { HeadObjectCommand, PutObjectCommand, GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { familyService } from './family.js';
+import { dynamoFamilyStore } from './family-store.js';
+import { telegramAdapter } from './telegram.js';
 import { createApi } from './api.js';
 import type { Voice } from './api.js';
 import { environmentService } from './environment.js';
@@ -103,7 +106,15 @@ const voice: Voice = async (text, language) => {
 };
 
 const environment = environmentService(store);
-const api = createApi({ store, environment, voice });
+const familySecret = process.env.FAMILY_STATE_SECRET;
+const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
+const botToken = process.env.TELEGRAM_BOT_TOKEN;
+const botUsername = process.env.TELEGRAM_BOT_USERNAME;
+const telegram = botToken && botUsername && webhookSecret && /^[\w-]{32,256}$/.test(webhookSecret)
+  ? telegramAdapter(botToken, botUsername).transport : undefined;
+const family = tableName && familySecret && familySecret.length >= 32
+  ? familyService({ store: dynamoFamilyStore(dynamo, tableName), secret: familySecret, telegram }) : undefined;
+const api = createApi({ store, environment, voice, family, telegramWebhookSecret: telegram ? webhookSecret : undefined });
 
 export async function handler(event: APIGatewayProxyEventV2 | ScheduledEvent) {
   if ('source' in event) {
@@ -142,6 +153,6 @@ export async function handler(event: APIGatewayProxyEventV2 | ScheduledEvent) {
   const url = `https://sahaara.invalid${event.rawPath}${event.rawQueryString ? `?${event.rawQueryString}` : ''}`;
   const response = await api(new Request(url, {
     method, headers, body: method === 'GET' || method === 'HEAD' ? undefined : body || undefined,
-  }), event.requestContext.requestId);
+  }), event.requestContext.requestId, event.requestContext.http.sourceIp);
   return { statusCode: response.status, headers: Object.fromEntries(response.headers), body: await response.text() };
 }

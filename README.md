@@ -29,6 +29,10 @@ Run `npm run dev:web` in a second terminal and open `http://localhost:5173`. In 
 
 For the optional local Telegram adapter, set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_BOT_USERNAME` in the API process environment, then start `npm run dev:api`. The username excludes the leading `@`. In the family dashboard, choose **Link Telegram**, open the link, and tap **Start** in the private chat. Refresh to see the binding. Use a dedicated test bot without a webhook or another polling client, and test only with a consenting recipient. Keep the bot token out of frontend variables and version control. Both identities and family state reset when the local API restarts.
 
+See [Telegram setup and test instructions](docs/telegram.md) for a consenting live test and the [readiness review](docs/readiness.md) for storage, privacy, and deployment limits. See the [Delhi visibility backtest](docs/backtest.md) for matched airport observations, missed low-visibility hours, and archive limitations.
+
+The repo now includes a DynamoDB-backed Lambda adapter and SAM configuration for future deployment. No AWS resources were changed. To test the persistence adapter against a locally running DynamoDB Local emulator, run `SAHAARA_DYNAMODB_LOCAL=http://127.0.0.1:8000 node --import tsx --test tests/family-dynamo.test.ts`. The test rejects non-loopback endpoints and uses throwaway credentials and a temporary local table.
+
 ## Previous hosted demo API
 
 Base URL: `https://9oxnjqwdt3.execute-api.ap-southeast-2.amazonaws.com/v1`
