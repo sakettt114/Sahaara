@@ -2,16 +2,16 @@
 
 ## Setup
 
-From the repo root, run `npm ci`, then start `npm run dev:api` and `npm run dev:web` in separate terminals. Open `http://localhost:5173`. For a phone use [the local HTTPS setup](phone-test.md). Use two browser profiles if demonstrating family pairing. Local server state resets on restart.
+From the repo root, run `npm ci`, then start `npm run dev:api` and `npm run dev:web` in separate terminals. Open `http://localhost:5173`. No AWS credentials are required. Choose Delhi and let the live forecast and baseline load before presenting. Open a second profile and request a family pairing before the demo. Local server state resets on restart. For a phone, use the [local HTTPS setup](phone-test.md).
 
-## Three-minute walkthrough
+## 2 minute 45 second walkthrough
 
 | Time | Show | What to say |
 | --- | --- | --- |
-| 0:00–0:40 | Select Delhi, switch to Hindi, open the current advisory and its readings | This is regional forecast guidance. The model can miss local fog. Show the actual source timestamps and current values. |
-| 0:40–1:10 | Open the walking-window card | A slot only appears when the absolute criteria qualify. A relative comparison is a separate forecast hour. Conditions may change. |
-| 1:10–2:00 | In Walking zone, choose **Start simulated walk** and step through the scripted samples | The early boundary reading does not trigger a departure. Stepping through the sustained crossing shows one reminder. The simulated walk uses the same geofence reducer as live walks. |
-| 2:00–2:40 | Open historical weather replay and step through two observations | These are archived Delhi airport reports. Visibility is approximate and AQI is unavailable. The backtest found missed low-visibility hours, so the app avoids a safety verdict. |
-| 2:40–3:00 | Show the family consent and dashboard views if paired beforehand | Approval is explicit, live walking decides whether to share, and either side can revoke. Use the local dashboard to show consent working. |
+| 0:00–0:35 | Show Delhi's advisory, readings and language switch | “When fog and pollution change overnight, deciding when to walk can be difficult. Sahaara explains what the regional forecast sees, in Hindi or English. It can miss local fog.” |
+| 0:35–1:00 | Show the walking window and 14-day AQI comparison | “A favourable window needs absolute thresholds to qualify. The comparison shows what is typical for this area. A relatively better hour can still have poor air quality.” |
+| 1:00–1:45 | Start a simulated walk, advance to the sustained exit, then the return | “A shaky fix at the boundary is common. The app waits for sustained evidence before one reminder. The live walk uses the same rules.” |
+| 1:45–2:15 | Approve status in the adult view, show the paired family profile and revoke | “Pairing requires adult approval. The adult chooses sharing for each live walk. Family sees status and permitted alerts, and either participant can revoke access.” |
+| 2:15–2:45 | Open the archive and step to the next observation | “These are real Delhi airport reports. AQI is unavailable in this archive. Our comparison found missed low visibility, so Sahaara keeps that uncertainty visible.” |
 
-If forecast providers are unavailable, show the error state, then continue with the labelled simulation and archive. The replay is a local, dated sample. Avoid claiming hosted Polly, real Telegram delivery, or physical-device verification unless you have observed that result. The [Telegram guide](telegram.md) has a separate consenting-recipient test.
+If forecast providers are unavailable, show the error state, then continue with the labelled simulation and dated archive. The demo uses local advisory text. The [Telegram guide](telegram.md) and [phone GPS guide](phone-test.md) cover separate tests that require a consenting chat or physical phone.

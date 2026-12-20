@@ -107,6 +107,14 @@ Backend and AWS infrastructure.
 - Verified actual Firefox screenshots at 1440 × 1040 and 390 × 844 using live local forecast data. Checked Hindi reflow, saved forecast and conditions views, and confirmed a simulated sustained exit. Axe reported zero violations in the desktop and expanded mobile states scanned. Physical phone and assistive-technology checks remain pending.
 - `npm run check` passed lint, typechecks, the web suite, and both builds. The separate DynamoDB Local run passed all backend/core tests. No AWS resources were changed.
 
+### Local hackathon submission · December 20
+
+- The submission runs locally with the existing React frontend and Node HTTP adapter. Started the API with AWS credential sources and metadata disabled. No AWS resources were changed. The historical Sydney verification above applies to the December 17 release. CloudFormation rejected the newer production change set before execution.
+- A live Delhi HTTP smoke verified device onboarding, unauthorized and wrong-role rejection, CORS, 72 joined forecast hours with weather, visibility and AQI, and cache reuse. Delhi returned `consider_later` and `NO_FAVOURABLE_WINDOW` during this run. The browser displayed the live 14-day AQI comparison. Hindi and English advisory text fallbacks passed, as did the 48-observation VIDP replay.
+- Two isolated Brave browser profiles verified separate adult and family onboarding, code claim, explicit approval, zone setup, foreground tracking with injected GPS fixes, sustained departure with an in-app alert, return, completion, and revocation. The labelled simulator separately showed one reminder and a return without opening a GPS watch. The browser had no installed local voices. The HTTP smoke verified one-time code use and rejected simulated sharing. Mocked Telegram transport tests verified linking, deduplication and uncertain delivery handling.
+- `npm run check` passed lint, type checks, the frontend suite (27 tests), and both builds. The additional backend run against DynamoDB Local 3.3.2 passed all 22 tests. SAM CLI 1.175.0 `validate --lint` passed for Sydney with AWS credentials and telemetry disabled. A desktop loopback HTTPS check verified the temporary CA, proxied device onboarding (201), and rejection of a request for the private key (403).
+- Prepared the [local startup](README.md#run-the-hackathon-demo-locally), [2 minute 45 second demo](docs/demo.md), and [submission writeup](docs/submission.md). Docker socket access was unavailable, so the Lambda handler was built and the SAM template was linted without a SAM container invocation. A physical phone and consenting Telegram test chat were unavailable. Actual Telegram receipt, physical-phone GPS and audible phone playback remain unverified. See the [phone testing](docs/phone-test.md) and [Telegram testing](docs/telegram.md) instructions.
+
 ## Ved
 
 Frontend and integration.

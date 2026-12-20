@@ -1,24 +1,25 @@
-# Sahaara backend
+# Sahaara · सहारा
 
-Sahaara is a winter walking companion for older adults. The day-one backend provides real weather and regional US AQI forecasts, an explainable advisory, an optional walking window, and Hindi voice with a text fallback. The forecast is an environmental planning aid. It gives no medical or emergency guidance.
+Sahaara is a bilingual winter walking companion for older adults. It combines live weather, visibility and regional US AQI estimates with walking-window guidance, a foreground walking zone and optional family sharing. It provides environmental planning guidance. It gives no medical or emergency guidance.
 
 ## Team project
 
 Sahaara is a team project for AWS Winter Hacks. Saket leads the backend and AWS infrastructure. Ved leads the frontend, localization, and voice playback. The two tracks share the [API contract](docs/api.md) so each can develop independently. Keep work on feature branches and merge through pull requests to `main`. See [Ved’s integration handoff](PROGRESS.md#ved) for local setup and [Saket’s deployment notes](PROGRESS.md#saket) for AWS status.
 
-## Local development
+## Run the hackathon demo locally
 
-Requires Node 24 and npm. The local API uses an in-memory store and real Open-Meteo requests. Restarting clears local device sessions and preferences. A local voice request returns the exact fallback text.
+Requires Node 24 and npm. The local API runs without AWS credentials. Internet access is needed for live Open-Meteo forecasts and the 14-day AQI comparison. Restarting the API clears device sessions, preferences, and family state. Restarting both terminals is sufficient to reset the demo server.
 
 ```bash
 npm ci
-npm run check
 npm run dev:api
 ```
 
 The frontend contract is in [docs/api.md](docs/api.md). The development origin defaults to `http://localhost:5173`. Set `FRONTEND_ORIGIN` and `PORT` when using a different dev origin or API port. The local backend supports adult and family devices and uses in-memory pairing and shared walking sessions.
 
-Run `npm run dev:web` in a second terminal and open `http://localhost:5173`. In **Walking zone**, save coordinates and a radius or use **Start simulated walk** to step through a scripted route. A live walk requires browser location permission and HTTPS or localhost. The simulator requires no GPS permission. Private zone settings stay in browser storage. During a shared walk, the local server also holds the zone and evaluates incoming fixes in memory. Departure reminders use an available on-device voice in the selected language with visible text and a manual voice test. Dashboard Polly playback still requires the hosted API.
+In a second terminal at the repository root, run `npm run dev:web` and open `http://localhost:5173`. Press Ctrl+C in each terminal to stop its server. Run `npm run check` for lint, type checking, tests, and production builds.
+
+In **Walking zone**, save coordinates and a radius or use **Start simulated walk** to step through a scripted route. A live walk requires browser location permission and HTTPS or localhost. The simulator requires no GPS permission. Private zone settings stay in browser storage. During a shared walk, the local server holds the zone and evaluates incoming fixes in memory. The dashboard provides Hindi and English advisory text. Walking reminders can speak using a matching on-device voice, with visible text available in both languages.
 
 ## Try local family sharing and replay
 
@@ -33,11 +34,11 @@ See [Telegram setup and test instructions](docs/telegram.md) for a consenting li
 
 The repo now includes a DynamoDB-backed Lambda adapter and SAM configuration for future deployment. No AWS resources were changed. To test the persistence adapter against a locally running DynamoDB Local emulator, run `SAHAARA_DYNAMODB_LOCAL=http://127.0.0.1:8000 node --import tsx --test tests/family-dynamo.test.ts`. The test rejects non-loopback endpoints and uses throwaway credentials and a temporary local table.
 
-## Previous hosted demo API
+## Historical Sydney deployment
 
 Base URL: `https://9oxnjqwdt3.execute-api.ap-southeast-2.amazonaws.com/v1`
 
-AWS deployment is paused during project verification. The previous Sydney demo allowed browser requests from `http://localhost:5173`. Use the local API while verification is pending. When the frontend is hosted, pass its exact HTTPS origin to the stack as `FrontendOrigin`. See [the API contract](docs/api.md) for onboarding and request examples.
+The December 17 deployment verified API Gateway and Lambda requests, DynamoDB forecast-cache reuse, Hindi Polly synthesis and an MP3 download through a signed private S3 URL. The hourly EventBridge rule was enabled, and its Lambda successfully processed a scheduled-event test invocation. SAM and CloudFormation created the stack and its CloudWatch log groups. The latest persistence and UI release is submitted for local execution. See [the architecture](docs/architecture.md) for verification boundaries.
 
 ## How it fits together
 
@@ -54,8 +55,8 @@ Weather and air-quality numbers are forecasts, with separate timestamps for the 
 
 ## Release and deployment notes
 
-- [Run the demo locally](docs/demo.md) and [test phone GPS over HTTPS](docs/phone-test.md).
+- [Run the demo locally](docs/demo.md), [read the submission writeup](docs/submission.md), and [test phone GPS over HTTPS](docs/phone-test.md).
 - [Read the architecture](docs/architecture.md), [security and readiness review](docs/readiness.md), and [Delhi visibility backtest](docs/backtest.md).
 - [Use the Sydney deployment runbook](docs/deploy.md) once AWS project verification and the spending check clear. It includes the exact preparation, change-set review, rollout, and smoke-test commands.
 
-Cloud deployment, live Telegram receipt, and physical-phone checks remain pending. All routine project checks run with `npm run check`.
+Physical-phone GPS, audible device speech and real Telegram receipt require a phone or a consenting test chat. The scripted simulator, visible bilingual advisory and reminder text, and archived replay are available for the local demonstration.
